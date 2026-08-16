@@ -37,6 +37,7 @@ from dotenv import load_dotenv
 
 from functions import (
     fetch_market_news,
+    fetch_market_news_v2,
     weighted_sentiment,
     load_features,
     model_prediction,
@@ -179,6 +180,48 @@ def get_news(ticker: str):
         }
     except Exception as exc:
         logger.exception("Error fetching news for %s", ticker)
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+# ──────────────────────────────────────────────
+
+@app.get("/news/v2/{ticker}")
+def get_news_v2(ticker: str):
+    """
+    Fetch news for a ticker using DuckDuckGo Search (v2).
+
+    Uses DDGS instead of RSS feeds. Returns the same shape as /news/{ticker}.
+
+    HOW TO CALL:
+        GET /news/v2/{ticker}
+
+    Path param:
+        ticker  — NSE symbol, e.g. RELIANCE.NS
+
+    Example (curl):
+        curl http://localhost:8000/news/v2/RELIANCE.NS
+
+    Example (Python requests):
+        import requests
+        r = requests.get("http://localhost:8000/news/v2/RELIANCE.NS")
+        print(r.json())
+
+    Returns:
+        {
+          "ticker": "RELIANCE.NS",
+          "company_news": [ {"title": "...", "link": "..."}, ... ],
+          "macro_news":   [ {"title": "...", "link": "..."}, ... ]
+        }
+    """
+    try:
+        company, macro = fetch_market_news_v2(ticker)
+        return {
+            "ticker": ticker,
+            "company_news": company,
+            "macro_news": macro,
+        }
+    except Exception as exc:
+        logger.exception("Error fetching v2 news for %s", ticker)
         raise HTTPException(status_code=500, detail=str(exc))
 
 

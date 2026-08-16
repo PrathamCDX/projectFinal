@@ -8,7 +8,7 @@
 fastapi>=0.111.0
 uvicorn[standard]>=0.29.0
 pydantic>=2.0.0
-
+DDGS
 # Environment variable loading
 python-dotenv>=1.0.0
 
@@ -34,3 +34,6 @@ beautifulsoup4>=4.12.0
 
 # Jupyter / notebook extras (only needed if running in Colab/Jupyter)
 ipywidgets>=8.1.0
+
+# DuckDuckGo Search for v2 news fetching
+duckduckgo_search>=6.2.0
